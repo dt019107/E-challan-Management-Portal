@@ -65,7 +65,7 @@ function renderReportsView(container, actions) {
         </div>
 
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <select class="form-select" style="width: 155px; font-size: 12px; height: 34px;" id="reportPeriodSelect" onchange="switchReportDateRange(this.value)" aria-label="Select report date range">
+          <select class="form-select toolbar-select" style="font-size: 12px; height: 36px;" id="reportPeriodSelect" onchange="switchReportDateRange(this.value)" aria-label="Select report date range">
             <option value="30days" ${reportsViewState.dateRange === '30days' ? 'selected' : ''}>Last 30 Days</option>
             <option value="quarter" ${reportsViewState.dateRange === 'quarter' ? 'selected' : ''}>This Quarter (Q4)</option>
             <option value="ytd" ${reportsViewState.dateRange === 'ytd' ? 'selected' : ''}>FY 2025-26 (YTD)</option>
@@ -74,7 +74,7 @@ function renderReportsView(container, actions) {
 
           ${reportData.secondaryFilterHTML}
 
-          <input type="text" class="form-input form-input--search" placeholder="Search" aria-label="Search report records" style="width: 180px; font-size: 12px; height: 34px;" value="${reportsViewState.searchQuery}" oninput="handleReportSearch(this.value)">
+          <input type="text" class="form-input form-input--search toolbar-search" placeholder="Search" aria-label="Search report records" style="font-size: 12px; height: 36px;" value="${reportsViewState.searchQuery}" oninput="handleReportSearch(this.value)">
         </div>
       </div>
 

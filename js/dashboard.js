@@ -132,7 +132,7 @@ function renderDashboardView(container, actions) {
       </div>
 
       <!-- 3. ARCHITECTURAL ANALYTICS BAND (Flat Hairline Split, 100% Live Data) -->
-      <div style="display: grid; grid-template-columns: 1.55fr 1fr; gap: 32px; padding-bottom: 24px; border-bottom: 1px solid #EBEBEB;">
+      <div class="editorial-analytics-split">
         
         <!-- Left: Notice & Settlement Velocity -->
         <div>

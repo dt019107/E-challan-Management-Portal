@@ -5435,5 +5435,27 @@ kbd {
   }
 }
 
+/* --------------------------------------------------------------------------
+   18. Ratio-Preserving Analytics Split & Fluid Toolbar Constraints
+   -------------------------------------------------------------------------- */
+.editorial-analytics-split {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--hairline, #E4E4E7);
+}
+
+.toolbar-search {
+  flex: 1 1 200px;
+  max-width: 280px;
+  min-width: 0;
+}
+
+.toolbar-select {
+  flex: 0 1 180px;
+  min-width: 140px;
+}
+
 
 

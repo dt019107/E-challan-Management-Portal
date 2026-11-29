@@ -106,7 +106,7 @@ function renderPaymentsView(container, actions) {
             <option value="Write-off" ${paymentsViewState.recoveryFilter === 'Write-off' ? 'selected' : ''}>Write-off (Fleet Absorbed)</option>
           </select>
         ` : ''}
-        <input type="text" class="form-input form-input--search" placeholder="Search" aria-label="Search payments" style="width: 240px; height: 36px; font-size: 12px;" value="${paymentsViewState.searchQuery}" oninput="handlePaymentsSearch(this.value)">
+        <input type="text" class="form-input form-input--search toolbar-search" placeholder="Search" aria-label="Search payments" style="height: 36px; font-size: 12px;" value="${paymentsViewState.searchQuery}" oninput="handlePaymentsSearch(this.value)">
       </div>
     </div>
   `;

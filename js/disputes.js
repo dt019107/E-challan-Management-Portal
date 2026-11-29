@@ -86,7 +86,7 @@ function renderDisputesView(container, actions) {
         </button>
       </div>
 
-      <input type="text" class="form-input form-input--search" placeholder="Search" aria-label="Search legal dockets" style="width: 240px; height: 36px; font-size: 12px;" value="${disputesViewState.searchQuery}" oninput="handleDisputesSearch(this.value)">
+      <input type="text" class="form-input form-input--search toolbar-search" placeholder="Search" aria-label="Search legal dockets" style="height: 36px; font-size: 12px;" value="${disputesViewState.searchQuery}" oninput="handleDisputesSearch(this.value)">
     </div>
   `;
 
