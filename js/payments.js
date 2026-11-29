@@ -195,11 +195,11 @@ function renderSettlementsTabHTML(paidChallans) {
                     <div class="text-xs text-muted">${c.paymentMethod || 'UPI'} • Fee: ₹${c.convenienceFee || 25}</div>
                   </td>
                   <td>
-                    <div style="font-size: 12px; font-weight: 500;">${c.payerType || 'Apex Fleet'}</div>
+                    <div style="font-size: 12px; font-weight: 500;">${Utils.escapeHTML(c.payerType || 'Apex Fleet')}</div>
                     <div class="text-xs text-muted" style="margin-top: 2px;">
-                      Target: <strong>${c.recoveryParty || c.responsiblePartyName || 'Rahul Sharma'}</strong> 
+                      Target: <strong>${Utils.escapeHTML(c.recoveryParty || c.responsiblePartyName || 'Rahul Sharma')}</strong> 
                       <span class="badge ${c.responsibleParty === 'Driver' ? 'badge--assigned' : 'badge--pending'}" style="font-size: 11px; padding: 0 6px; margin-left: 4px;">
-                        ${c.recoveryMethod || (c.responsibleParty === 'Driver' ? 'Payroll' : 'Invoice')}
+                        ${Utils.escapeHTML(c.recoveryMethod || (c.responsibleParty === 'Driver' ? 'Payroll' : 'Invoice'))}
                       </span>
                     </div>
                   </td>
@@ -282,27 +282,27 @@ function renderRecoveryLedgerTabHTML(recoveries) {
               }
 
               return `
-                <tr class="row-interactive" onclick="if(!event.target.closest('button') && !event.target.closest('a')) navigateTo('challans', true, { search: '${r.challanNumber}' })" title="Click to view associated notice">
+                <tr class="row-interactive" onclick="if(!event.target.closest('button') && !event.target.closest('a')) navigateTo('challans', true, { search: '${Utils.escapeHTML(r.challanNumber)}' })" title="Click to view associated notice">
                   <td>
-                    <strong class="font-mono text-xs" style="color: var(--color-primary);">${r.id}</strong>
+                    <strong class="font-mono text-xs" style="color: var(--color-primary);">${Utils.escapeHTML(r.id)}</strong>
                     <div class="text-xs text-muted" style="margin-top: 2px;">${Utils.formatDate(r.createdAt)}</div>
                   </td>
                   <td>
-                    <div class="font-mono text-xs font-semibold">${r.challanNumber}</div>
+                    <div class="font-mono text-xs font-semibold">${Utils.escapeHTML(r.challanNumber)}</div>
                     <div style="margin-top: 2px;">
-                      <span class="plate-chip plate-chip--commercial font-mono font-bold">${r.vehicleReg}</span>
+                      <span class="plate-chip plate-chip--commercial font-mono font-bold">${Utils.escapeHTML(r.vehicleReg)}</span>
                     </div>
                   </td>
                   <td>
-                    <div style="font-size: 12px; font-weight: 500;">${r.payer || 'Apex Fleet'}</div>
+                    <div style="font-size: 12px; font-weight: 500;">${Utils.escapeHTML(r.payer || 'Apex Fleet')}</div>
                     <div class="text-xs text-muted" style="margin-top: 2px;">
-                      → <strong>${r.responsiblePartyName}</strong>
-                      <span class="badge ${r.responsibleParty === 'Driver' ? 'badge--assigned' : 'badge--neutral'}" style="font-size: 11px; padding: 0 6px; margin-left: 4px;">${r.responsibleParty}</span>
+                      → <strong>${Utils.escapeHTML(r.responsiblePartyName)}</strong>
+                      <span class="badge ${r.responsibleParty === 'Driver' ? 'badge--assigned' : 'badge--neutral'}" style="font-size: 11px; padding: 0 6px; margin-left: 4px;">${Utils.escapeHTML(r.responsibleParty)}</span>
                     </div>
                   </td>
                   <td>
-                    <div class="text-xs font-medium">${r.recoveryMethod}</div>
-                    <div class="font-mono text-xs text-muted" style="margin-top: 2px;">Cycle: ${r.cycleRef || 'Nov 2026'}</div>
+                    <div class="text-xs font-medium">${Utils.escapeHTML(r.recoveryMethod)}</div>
+                    <div class="font-mono text-xs text-muted" style="margin-top: 2px;">Cycle: ${Utils.escapeHTML(r.cycleRef || 'Nov 2026')}</div>
                   </td>
                   <td>
                     <strong class="amount-cell" style="font-size: 13px;">${Utils.formatINR(r.amount)}</strong>
@@ -469,6 +469,18 @@ function openPaymentModal(challanId) {
     confirmBtn.disabled = true;
     confirmBtn.style.opacity = "0.5";
     confirmBtn.title = "Online payment locked due to active court proceedings";
+  } else if (challan.status === "disputed") {
+    lockAlert.style.display = "block";
+    lockMsg.textContent = `Challan ${challan.challanNumber} is under active administrative dispute. Resolve or withdraw the dispute before direct payment.`;
+    confirmBtn.disabled = true;
+    confirmBtn.style.opacity = "0.5";
+    confirmBtn.title = "Online payment locked while administrative dispute is active";
+  } else if (challan.status === "paid" || challan.paymentStatus === "Paid") {
+    lockAlert.style.display = "block";
+    lockMsg.textContent = `Challan ${challan.challanNumber} is already settled.`;
+    confirmBtn.disabled = true;
+    confirmBtn.style.opacity = "0.5";
+    confirmBtn.title = "Challan already settled";
   } else {
     lockAlert.style.display = "none";
     confirmBtn.disabled = false;
@@ -618,6 +630,11 @@ function executePaymentSimulation() {
     recoveryMethod: recoveryMethod,
     failureReason: "Simulated Bank Gateway Timeout: ERR_GATEWAY_TIMEOUT"
   });
+
+  if (!result || !result.success) {
+    Utils.showToast("Payment Blocked", (result && result.error) || "Unable to process payment.", "error");
+    return;
+  }
 
   if (outcome === "SUCCESS") {
     Utils.closeModal("paymentModal");

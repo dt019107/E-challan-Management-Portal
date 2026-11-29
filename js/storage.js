@@ -9,6 +9,31 @@ const StorageManager = {
   // Subscribers for state changes
   listeners: [],
 
+  _idSeq: 0,
+
+  /**
+   * Generate collision-free monotonic IDs even during same-ms batch operations
+   */
+  nextId(prefix) {
+    this._idSeq = (this._idSeq + 1) % 10000;
+    return `${prefix}-${Date.now()}-${this._idSeq}`;
+  },
+
+  /**
+   * Validate parsed storage root structure
+   */
+  _isValidRootSchema(obj) {
+    return Boolean(
+      obj &&
+      typeof obj === "object" &&
+      !Array.isArray(obj) &&
+      Array.isArray(obj.challans) &&
+      Array.isArray(obj.vehicles) &&
+      Array.isArray(obj.drivers) &&
+      Array.isArray(obj.lessees)
+    );
+  },
+
   /**
    * Initialize state from localStorage or load seed mock data
    */
@@ -16,7 +41,14 @@ const StorageManager = {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        this.data = JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        if (this._isValidRootSchema(parsed)) {
+          this.data = parsed;
+        } else {
+          console.warn("StorageManager: Invalid localStorage schema. Re-seeding mock data.");
+          this.data = JSON.parse(JSON.stringify(INITIAL_MOCK_DATA));
+          this.persist();
+        }
       } else {
         this.data = JSON.parse(JSON.stringify(INITIAL_MOCK_DATA));
         this.persist();
@@ -274,8 +306,13 @@ const StorageManager = {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
       this.broadcast("state:updated", this.data);
+      return true;
     } catch (e) {
       console.error("StorageManager: LocalStorage write error", e);
+      if (typeof Utils !== "undefined" && typeof Utils.showToast === "function") {
+        Utils.showToast("Storage Warning", "Changes kept in memory, but browser storage quota prevented saving.", "warning");
+      }
+      return false;
     }
   },
 
@@ -792,6 +829,14 @@ const StorageManager = {
 
     if (!challan.activityLog) challan.activityLog = [];
 
+    // Guard against duplicate settlement or active legal/dispute stay
+    if (challan.status === "paid" || challan.paymentStatus === "Paid") {
+      return { success: false, alreadyPaid: true, error: `Challan ${challan.challanNumber} is already settled.` };
+    }
+    if (challan.status === "disputed") {
+      return { success: false, isDisputed: true, error: `Challan ${challan.challanNumber} is under active administrative dispute. Resolve or withdraw the dispute before direct payment.` };
+    }
+
     // Check if court case lock prevents payment
     const courtLock = this.isPaymentLockedByCourt(challan);
     if (courtLock.locked) {
@@ -812,7 +857,7 @@ const StorageManager = {
       });
 
       const failedRecord = {
-        id: "pmt-" + Date.now(),
+        id: this.nextId("pmt"),
         challanId: challan.id,
         challanNumber: challan.challanNumber,
         vehicleReg: challan.vehicleReg,
@@ -912,7 +957,7 @@ const StorageManager = {
 
     // Record in payments store
     const successRecord = {
-      id: "pmt-" + Date.now(),
+      id: this.nextId("pmt"),
       challanId: challan.id,
       challanNumber: challan.challanNumber,
       vehicleReg: challan.vehicleReg,
@@ -938,7 +983,7 @@ const StorageManager = {
 
     // Create / update recovery record
     if (!this.data.recoveries) this.data.recoveries = [];
-    const recId = "rec-" + Date.now();
+    const recId = this.nextId("rec");
     const cycleRef = recoveryMethod === "Payroll deduction" ? "Nov 2026 Payroll" : (recoveryMethod === "Invoice" ? "INV-2026-BLNK" : "WRITEOFF-APEX");
     this.data.recoveries.unshift({
       id: recId,
@@ -1013,7 +1058,7 @@ const StorageManager = {
 
     if (!this.data.disputes) this.data.disputes = [];
     const disputeRecord = {
-      id: "disp-" + Date.now(),
+      id: this.nextId("disp"),
       challanId: challan.id,
       challanNumber: challan.challanNumber,
       vehicleReg: challan.vehicleReg,
@@ -1046,6 +1091,7 @@ const StorageManager = {
     if (!challan.activityLog) challan.activityLog = [];
 
     if (decision === "APPROVED_WAIVED") {
+      const wasAlreadyPaid = challan.status === "paid";
       challan.status = "paid";
       challan.paymentStatus = "Waived by Authority";
       challan.totalPayable = 0;
@@ -1055,10 +1101,12 @@ const StorageManager = {
         challan.disputeDetails.authorityResponse = notes || "Evidence accepted. Violation quashed by Traffic Department.";
       }
 
-      const vehicle = this.getVehicleById(challan.vehicleId);
-      if (vehicle) {
-        vehicle.openChallans = Math.max(0, (vehicle.openChallans || 1) - 1);
-        vehicle.outstandingAmount = Math.max(0, (vehicle.outstandingAmount || challan.amount) - challan.amount);
+      if (!wasAlreadyPaid) {
+        const vehicle = this.getVehicleById(challan.vehicleId);
+        if (vehicle) {
+          vehicle.openChallans = Math.max(0, (vehicle.openChallans || 1) - 1);
+          vehicle.outstandingAmount = Math.max(0, (vehicle.outstandingAmount || challan.amount) - (challan.amount || 0));
+        }
       }
 
       challan.activityLog.push({

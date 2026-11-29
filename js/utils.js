@@ -745,6 +745,19 @@ const Utils = {
       shield: `<svg ${s}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`
     };
     return icons[name] || '';
+  },
+
+  /**
+   * Escape HTML special characters before interpolating into innerHTML or attributes
+   */
+  escapeHTML(val) {
+    if (val === null || val === undefined) return "";
+    return String(val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 };
 

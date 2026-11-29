@@ -568,37 +568,37 @@ function renderChallansTableAndPagination() {
             const veh = StorageManager.getVehicleById(c.vehicleId);
 
             return `
-              <tr class="${isChecked ? 'row-selected' : ''} row-interactive ${isOverdue ? 'row-urgent-risk' : ''}" onclick="handleChallanRowClick(event, '${c.id}')" title="Click to view full notice details">
+              <tr class="${isChecked ? 'row-selected' : ''} row-interactive ${isOverdue ? 'row-urgent-risk' : ''}" onclick="handleChallanRowClick(event, '${Utils.escapeHTML(c.id)}')" title="Click to view full notice details">
                 <td style="text-align: center; padding-left: 18px;" onclick="event.stopPropagation()">
-                  <input type="checkbox" class="custom-checkbox" aria-label="Select infraction ${c.challanNumber}" ${isChecked ? 'checked' : ''} onchange="toggleChallanRowSelection('${c.id}', this.checked)">
+                  <input type="checkbox" class="custom-checkbox" aria-label="Select infraction ${Utils.escapeHTML(c.challanNumber)}" ${isChecked ? 'checked' : ''} onchange="toggleChallanRowSelection('${Utils.escapeHTML(c.id)}', this.checked)">
                 </td>
                 <td>
                   <div style="display: flex; align-items: center; gap: 6px;">
                     ${isOverdue ? '<span class="urgent-pulse-dot" title="Statutory SLA Overdue: Urgent Action Required"></span>' : ''}
-                    <a href="#challans?id=${c.id}" class="font-mono font-bold" style="font-size: 13.5px; color: var(--color-primary); text-decoration: none;">
-                      ${c.challanNumber}
+                    <a href="#challans?id=${Utils.escapeHTML(c.id)}" class="font-mono font-bold" style="font-size: 13.5px; color: var(--color-primary); text-decoration: none;">
+                      ${Utils.escapeHTML(c.challanNumber)}
                     </a>
                   </div>
-                  <div style="font-size: 13px; font-weight: 500; color: var(--color-text-main); margin-top: 3px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${c.offence}">
-                    ${c.offence}
+                  <div style="font-size: 13px; font-weight: 500; color: var(--color-text-main); margin-top: 3px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${Utils.escapeHTML(c.offence)}">
+                    ${Utils.escapeHTML(c.offence)}
                   </div>
                 </td>
                 <td>
                   <div>
-                    <a href="#vehicles?id=${c.vehicleId}" class="plate-chip font-mono font-bold" title="View vehicle">
-                      ${c.vehicleReg}
+                    <a href="#vehicles?id=${Utils.escapeHTML(c.vehicleId)}" class="plate-chip font-mono font-bold" title="View vehicle">
+                      ${Utils.escapeHTML(c.vehicleReg)}
                     </a>
                   </div>
                   <div style="font-size: 12px; color: var(--color-text-muted); margin-top: 3px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                    ${veh ? veh.makeModel.split('(')[0].trim() : 'Commercial Fleet'}
+                    ${Utils.escapeHTML(veh ? veh.makeModel.split('(')[0].trim() : 'Commercial Fleet')}
                   </div>
                 </td>
                 <td>
                   <div style="font-size: 13.5px; font-weight: 600; color: var(--color-text-main); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                    ${c.responsiblePartyName || c.responsibleParty}
+                    ${Utils.escapeHTML(c.responsiblePartyName || c.responsibleParty)}
                   </div>
                   <div style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">
-                    ${c.responsibleParty === 'Unassigned' ? '<span style="color: var(--status-unassigned); font-weight: 600;">Needs Attribution</span>' : c.responsibleParty}
+                    ${c.responsibleParty === 'Unassigned' ? '<span style="color: var(--status-unassigned); font-weight: 600;">Needs Attribution</span>' : Utils.escapeHTML(c.responsibleParty)}
                   </div>
                 </td>
                 <td style="text-align: right;">
@@ -896,18 +896,22 @@ function renderChallanDetailsView(container, actions, challanId) {
       </button>
     ` : ''}
     ${challan.status === 'paid' ? `
-      <button class="btn btn--secondary btn--sm" onclick="openReceiptModal('${challan.id}')">
+      <button class="btn btn--secondary btn--sm" onclick="openReceiptModal('${Utils.escapeHTML(challan.id)}')">
         View Payment Receipt
       </button>
-    ` : (challan.status !== 'court' ? `
-      <button class="btn btn--primary btn--sm" onclick="openPaymentModal('${challan.id}')">
-        Pay Fine Now (${Utils.formatINR(challan.totalPayable || (challan.amount + (challan.lateFee || 0) + (challan.convenienceFee || 25)))})
-      </button>
-    ` : `
-      <button class="btn btn--outline btn--sm" style="border-color: #B91C1C; color: #B91C1C;" onclick="openCourtCaseModal('${challan.id}')" title="Direct payment locked. Click to view or record court compounding order.">
+    ` : (challan.status === 'court' ? `
+      <button class="btn btn--outline btn--sm" style="border-color: #B91C1C; color: #B91C1C;" onclick="openCourtCaseModal('${Utils.escapeHTML(challan.id)}')" title="Direct payment locked. Click to view or record court compounding order.">
         ${Utils.icon('lock', 13)} Payment Locked: Court Stay Awaiting Order
       </button>
-    `)}
+    ` : (challan.status === 'disputed' ? `
+      <button class="btn btn--outline btn--sm" style="border-color: var(--status-disputed); color: var(--status-disputed);" disabled title="Direct payment locked while administrative dispute is under review">
+        ${Utils.icon('lock', 13)} Payment Locked: Dispute Under Review
+      </button>
+    ` : `
+      <button class="btn btn--primary btn--sm" onclick="openPaymentModal('${Utils.escapeHTML(challan.id)}')">
+        Pay Fine Now (${Utils.formatINR(challan.totalPayable || (challan.amount + (challan.lateFee || 0) + (challan.convenienceFee || 25)))})
+      </button>
+    `))}
   `;
 
   container.innerHTML = `
@@ -1087,7 +1091,7 @@ function renderChallanDetailsView(container, actions, challanId) {
             </div>
             ${challan.manualOverrideReason ? `
               <div class="text-xs text-secondary" style="margin-top: 4px; padding: 6px 8px; background: var(--color-bg-app); border: 1px dashed var(--color-border); border-radius: var(--radius-sm);">
-                <strong>Latest Justification:</strong> ${challan.manualOverrideReason}
+                <strong>Latest Justification:</strong> ${Utils.escapeHTML(challan.manualOverrideReason)}
               </div>
             ` : ''}
           </div>
@@ -1236,10 +1240,10 @@ function renderChallanDetailsView(container, actions, challanId) {
               return `
                 <div class="audit-event-node ${nodeMod}">
                   <div class="audit-event-title">
-                    <span>${act.action}</span>
-                    <span class="badge badge--neutral" style="font-size: 10px;">${act.user}</span>
+                    <span>${Utils.escapeHTML(act.action)}</span>
+                    <span class="badge badge--neutral" style="font-size: 11px;">${Utils.escapeHTML(act.user)}</span>
                   </div>
-                  <div class="audit-event-desc">${act.notes}</div>
+                  <div class="audit-event-desc">${Utils.escapeHTML(act.notes)}</div>
                   <div class="audit-event-meta">${Utils.formatDate(act.timestamp, true)}</div>
                 </div>
               `;
