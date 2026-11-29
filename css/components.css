@@ -2415,9 +2415,7 @@ td a[href*="#challans?id="]:hover,
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(11, 12, 14, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(17, 24, 39, 0.45);
   z-index: var(--z-backdrop);
   display: none !important;
   align-items: center;
@@ -3743,9 +3741,8 @@ td a[href*="#challans?id="]:hover,
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: rgba(29, 29, 31, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: #18181B;
+  border: 1px solid #27272A;
   color: #FFFFFF;
   padding: 10px 24px;
   border-radius: 9999px;
@@ -3845,10 +3842,8 @@ td a[href*="#challans?id="]:hover,
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: rgba(248, 250, 252, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--hairline, #E4E4E7);
 }
 
 /* Von Restorff Effect: Visual Isolation of High Urgency/Overdue Rows */
@@ -3926,9 +3921,8 @@ td a[href*="#challans?id="]:hover,
 }
 
 .hud-tag {
-  background: rgba(15, 23, 42, 0.82);
-  backdrop-filter: blur(4px);
-  color: #38BDF8;
+  background: rgba(17, 24, 39, 0.88);
+  color: #F4F4F5;
   font-family: var(--font-family-mono);
   font-size: 11px;
   padding: 4px 8px;
@@ -4201,10 +4195,8 @@ td a[href*="#challans?id="]:hover,
 }
 
 .hud-tag {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #F8FAFC;
+  background: rgba(17, 24, 39, 0.88);
+  color: #F4F4F5;
   padding: 4px 8px;
   border-radius: var(--radius-xs);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -5315,9 +5307,7 @@ kbd {
 .cmd-palette-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(17, 24, 39, 0.36);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(17, 24, 39, 0.45);
   z-index: 600;
   display: none;
   align-items: flex-start;

@@ -109,9 +109,17 @@ function renderDriversView(container, actions) {
           <tbody>
             ${filtered.length === 0 ? `
               <tr>
-                <td colspan="5" style="text-align: center; padding: 48px 16px; color: var(--text-3);">
-                  <div style="font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px;">No Commercial Drivers Found</div>
-                  <div style="font-size: 13px; color: var(--text-2);">No operators match the current filter or search criteria.</div>
+                <td colspan="5" style="text-align: center; padding: 48px 16px;">
+                  <div class="empty-state">
+                    <div class="empty-state-icon">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    </div>
+                    <div class="empty-state-title">No Commercial Drivers Found</div>
+                    <div class="empty-state-text">No operators match the current filter or search criteria.</div>
+                    ${(driverTableState.searchQuery || driverTableState.statusFilter !== 'all') ? `
+                      <button type="button" class="btn btn--outline btn--sm" onclick="driverTableState.searchQuery=''; driverTableState.statusFilter='all'; renderDriversView(document.getElementById('moduleViewBody'), document.getElementById('viewHeaderActions'));">Reset Filters</button>
+                    ` : ''}
+                  </div>
                 </td>
               </tr>
             ` : filtered.map(d => {
