@@ -5457,5 +5457,17 @@ kbd {
   min-width: 140px;
 }
 
+.data-table .reg-plate-chip {
+  background: transparent;
+  border: 0;
+  border-left: 3px solid #D97706;
+  border-radius: 0;
+  padding: 0 0 0 8px;
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 
 

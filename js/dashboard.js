@@ -73,11 +73,7 @@ function renderDashboardView(container, actions) {
         </div>
 
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-          <button type="button" class="btn btn--outline btn--sm" onclick="openCommandPalette()" title="Open Command Palette (Cmd+K)" style="color: var(--text-2); gap: 10px;">
-            <span>Quick Jump</span>
-            <kbd style="height: 20px; min-width: 20px; font-size: 11px; box-shadow: none;">⌘K</kbd>
-          </button>
-          <button class="btn btn--outline btn--sm" onclick="Utils.exportToCSV(StorageManager.getChallans(), 'fleet-liability-audit.csv')">
+          <button class="btn btn--secondary btn--sm" onclick="Utils.exportToCSV(StorageManager.getChallans(), 'fleet-liability-audit.csv')">
             Export CSV
           </button>
           <button class="btn btn--primary btn--sm" id="parivahanSyncBtn" onclick="triggerParivahanSyncAnimation(this)">
@@ -121,12 +117,12 @@ function renderDashboardView(container, actions) {
             <span>Clearance Rate</span>
             <span style="color: var(--status-paid); font-weight: 600;">Live ledger</span>
           </div>
-          <div class="editorial-kpi-figure">${totalResolutionRate}%</div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <div role="meter" aria-valuenow="${totalResolutionRate}" aria-valuemin="0" aria-valuemax="100" aria-label="Fleet Clearance Rate: ${totalResolutionRate} percent" style="flex: 1; height: 4px; background: #EBEBEB; border-radius: 2px; overflow: hidden;">
-              <div style="width: ${totalResolutionRate}%; height: 100%; background: var(--status-paid);"></div>
-            </div>
-            <span class="editorial-kpi-sub" style="font-variant-numeric: tabular-nums;">${clearedChallansCount}/${challans.length}</span>
+          <div style="display: flex; align-items: baseline; gap: 8px;">
+            <div class="editorial-kpi-figure">${totalResolutionRate}%</div>
+            <span class="editorial-kpi-sub" style="font-variant-numeric: tabular-nums;">${clearedChallansCount}/${challans.length} settled</span>
+          </div>
+          <div role="meter" aria-valuenow="${totalResolutionRate}" aria-valuemin="0" aria-valuemax="100" aria-label="Fleet Clearance Rate: ${totalResolutionRate} percent (${clearedChallansCount} of ${challans.length} settled)" style="width: 100%; height: 6px; background: var(--hairline, #E4E4E7); border-radius: 3px; overflow: hidden; margin-top: 6px;">
+            <div style="width: ${totalResolutionRate}%; height: 100%; background: var(--status-paid); border-radius: 3px;"></div>
           </div>
         </div>
       </div>
@@ -198,8 +194,8 @@ function renderDashboardView(container, actions) {
             <div style="font-size: 12px; color: var(--text-3); margin-top: 2px;">Click any citation to inspect in the slide-over drawer</div>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <div class="editorial-tabs" id="dashboardQueuePills">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; flex: 1;">
+            <div class="editorial-tabs" id="dashboardQueuePills" role="tablist" aria-label="Filter triage queue">
               <button class="editorial-tab-btn calm-tab-btn active" data-queue="all">
                 All Notices <span class="editorial-tab-count">${challans.filter(c => c.status !== 'paid').length}</span>
               </button>
@@ -217,9 +213,9 @@ function renderDashboardView(container, actions) {
               </button>
             </div>
 
-            <div style="position: relative;">
-              <svg style="position: absolute; left: 10px; top: 9px; pointer-events: none;" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input type="text" id="dashboardTableSearchInput" class="form-input" style="height: 32px; padding-left: 30px; font-size: 12px; width: 210px;" placeholder="Search">
+            <div class="toolbar-search" style="position: relative; margin-left: auto;">
+              <svg aria-hidden="true" style="position: absolute; left: 10px; top: 10px; pointer-events: none;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="dashboardTableSearchInput" aria-label="Search triage queue" class="form-input" style="height: 36px; padding-left: 32px; font-size: 13px;" placeholder="Search">
             </div>
           </div>
         </div>
@@ -584,16 +580,16 @@ function renderAttentionItems(items) {
 
         <!-- Notice ID -->
         <td>
-          <span style="font-family: var(--font-family-mono); font-weight: 500; font-size: 12px; color: var(--text); cursor: pointer; letter-spacing: 0;" onclick="openQuickInspectorDrawer('${c.id}')">
-            ${c.challanNumber}
-          </span>
+          <button type="button" style="font-family: var(--font-family-mono); font-weight: 500; font-size: 12px; color: var(--ink); cursor: pointer; letter-spacing: 0.02em; background: none; border: 0; padding: 0; text-align: left;" onclick="openQuickInspectorDrawer('${c.id}')">
+            ${String(c.challanNumber || '').replace(/^([A-Z]{2}\d{2})([A-Z]{2})(\d{4})(\d+)$/, '$1-$2-$3-$4')}
+          </button>
         </td>
 
         <!-- Monospace Registration Plate Chip -->
         <td style="min-width: 155px;">
           <div>
-            <span class="reg-plate-chip" style="font-size: 11.5px; font-weight: 600;">${c.vehicleReg}</span>
-            <div style="font-size: 11px; color: var(--text-3); margin-top: 2px; white-space: nowrap;">${vehicleMeta.shortLabel}</div>
+            <span class="reg-plate-chip">${c.vehicleReg}</span>
+            <div style="font-size: 12px; color: var(--text-3); margin-top: 4px; padding-left: 11px; white-space: nowrap;">${vehicleMeta.shortLabel}</div>
           </div>
         </td>
 
